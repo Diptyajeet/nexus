@@ -6,7 +6,7 @@
 |---|---|
 | `docker compose up` starts everything from a clean clone | Passed 2026-12-24, in a fresh clone on separate ports |
 | Health page shows database, Redis and Ollama | Passed 2026-12-24 |
-| CI passes | Not run on GitHub yet: waiting for the repository address. The same checks pass locally |
+| CI passes | Passed 2026-12-24 on GitHub, all three jobs, [first run](https://github.com/Diptyajeet/nexus/actions/runs/51643659379) |
 
 GPU check, 2026-12-24: `qwen3:14b` with an 8192 context, `ollama ps` reported 100% GPU (10 GB).
 
@@ -53,12 +53,11 @@ GPU check, 2026-12-24: `qwen3:14b` with an 8192 context, `ollama ps` reported 10
 
 | Done when | State |
 |---|---|
-| A stranger can run the project using only the README | Passed 2026-12-24 on the build machine: fresh clone, empty volumes, README steps, demo data, then a cited answer in the browser. Not yet tried on another computer, and Docker reused cached layers and the models were already downloaded |
+| A stranger can run the project using only the README | Passed 2026-12-24 on the build machine: fresh clone, empty volumes, README steps, demo data, then a cited answer in the browser. CI also starts it on a clean Linux machine with fake models. Not yet tried with real models on another computer: Docker reused cached layers and the models were already downloaded |
 
 ## Next
 
-1. Use the owner's GitHub private address on every commit, then push to the public repository.
-2. Confirm that CI passes on GitHub.
+Every phase is done. Ideas for later are under "Future work" in the README.
 
 ## Known problems
 
