@@ -10,6 +10,7 @@ from app.core.logging import setup_logging
 from app.ingestion.extract import ExtractError
 from app.ingestion.service import ingest, mark_failed
 from app.providers import ProviderError
+from app.research import runner
 from app.workers import tasks
 
 log = logging.getLogger(__name__)
@@ -35,6 +36,10 @@ async def run_task(ctx: dict[str, Any], task_id: str) -> None:
     await tasks.run(uuid.UUID(task_id))
 
 
+async def run_research(ctx: dict[str, Any], run_id: str) -> None:
+    await runner.run(uuid.UUID(run_id))
+
+
 async def startup(ctx: dict[str, Any]) -> None:
     setup_logging()
 
@@ -43,9 +48,10 @@ class WorkerSettings:
     # Results are not kept: a stored result would block queueing the same document again.
     functions: ClassVar[list[Any]] = [
         func(ingest_document, keep_result=0, max_tries=MAX_TRIES),
-        func(run_task, keep_result=0),
+        func(run_research, keep_result=0, max_tries=1),
+        func(run_task, keep_result=0, timeout=4 * 3600),
     ]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)
-    max_jobs = 2
+    max_jobs = 3
     job_timeout = 1800

@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import auth, conversations, documents, health, study
+from app.api import analytics, auth, conversations, documents, graph, health, research, study
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 from app.providers import get_chat
@@ -20,7 +20,7 @@ async def _warm_up() -> None:
     settings = get_settings()
     if settings.provider == "fake":
         return
-    if settings.rerank:
+    if settings.search_mode == "hybrid_rerank":
         await rerank_scores("warm up", ["warm up"])
     try:
         await get_chat().complete([{"role": "user", "content": "Hi"}], max_tokens=1)
@@ -38,5 +38,5 @@ async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="NEXUS API", docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=_lifespan
 )
-for module in (health, auth, documents, conversations, study):
+for module in (health, auth, documents, conversations, study, graph, research, analytics):
     app.include_router(module.router, prefix="/api")

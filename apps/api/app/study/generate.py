@@ -117,7 +117,7 @@ async def summarize(user_id: uuid.UUID, document_id: uuid.UUID, progress: Progre
         raise ProviderError("The model did not link its points to the document. Try again.")
     await progress(len(groups), len(groups) + 1)
     listed = "\n".join(f"- {text}" for text, _ in found)
-    reply = await complete_json(
+    summary_text = await complete_json(
         [{"role": "system", "content": _OVERVIEW}, {"role": "user", "content": listed}],
         Overview,
         400,
@@ -128,7 +128,7 @@ async def summarize(user_id: uuid.UUID, document_id: uuid.UUID, progress: Progre
             id=uuid.uuid4(),
             user_id=user_id,
             document_id=document_id,
-            overview=reply.overview,
+            overview=summary_text.overview,
             model=get_chat().model,
         )
         db.add(summary)

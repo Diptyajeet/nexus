@@ -12,6 +12,9 @@ import { cn } from "@/lib/utils";
 const LINKS = [
   ["/", "Ask"],
   ["/review", "Review"],
+  ["/graph", "Graph"],
+  ["/research", "Research"],
+  ["/activity", "Activity"],
 ] as const;
 
 export function TopBar() {

@@ -12,6 +12,7 @@ from sqlalchemy import select
 from app.core.auth import CurrentUser, Db
 from app.core.config import get_settings
 from app.core.ratelimit import rate_limit
+from app.graph.store import prune
 from app.ingestion.extract import ExtractError
 from app.ingestion.service import TooLargeError, file_path, save_upload
 from app.models import Document
@@ -90,6 +91,8 @@ async def remove(document_id: uuid.UUID, user: CurrentUser, db: Db) -> None:
     document = await owned(db, user, document_id)
     path = file_path(document)
     await db.delete(document)
+    await db.flush()
+    await prune(db, user.id)
     await db.commit()
     path.unlink(missing_ok=True)
 

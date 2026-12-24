@@ -1,9 +1,10 @@
 import uuid
 from datetime import datetime
+from typing import Any
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import Computed, DateTime, ForeignKey, Index, Integer, Text, UniqueConstraint, func
-from sqlalchemy.dialects.postgresql import TSVECTOR
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 EMBEDDING_DIM = 1024
@@ -68,6 +69,8 @@ class Chunk(Base):
     token_count: Mapped[int]
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIM))
     embedding_model: Mapped[str] = mapped_column(Text)
+    # Set once the knowledge graph has read this chunk, so an interrupted run can continue.
+    graph_read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     tsv: Mapped[str] = mapped_column(
         TSVECTOR,
         Computed("to_tsvector('english', coalesce(heading, '') || ' ' || text)", persisted=True),
@@ -92,6 +95,8 @@ class Message(Base):
     status: Mapped[str] = mapped_column(Text, default="complete")
     model: Mapped[str | None] = mapped_column(Text)
     latency_ms: Mapped[int | None]
+    # Assistant messages only: time spent searching, without the model's answer.
+    retrieval_ms: Mapped[int | None]
 
 
 class Citation(Base):
@@ -178,3 +183,71 @@ class Review(Base):
         ForeignKey("flashcards.id", ondelete="CASCADE"), index=True
     )
     grade: Mapped[str] = mapped_column(Text)
+
+
+class Entity(Base):
+    __tablename__ = "entities"
+    __table_args__ = (
+        UniqueConstraint("user_id", "key"),
+        Index(
+            "ix_entities_embedding",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+    )
+    user_id: Mapped[uuid.UUID] = owner()
+    name: Mapped[str] = mapped_column(Text)
+    # The normalized name. Two spellings with the same key are one entity.
+    key: Mapped[str] = mapped_column(Text)
+    kind: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIM))
+    embedding_model: Mapped[str] = mapped_column(Text)
+
+
+class EntityMention(Base):
+    __tablename__ = "entity_mentions"
+    __table_args__ = (UniqueConstraint("entity_id", "chunk_id"),)
+    entity_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("entities.id", ondelete="CASCADE"))
+    chunk_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("chunks.id", ondelete="CASCADE"), index=True
+    )
+
+
+class Relationship(Base):
+    __tablename__ = "relationships"
+    __table_args__ = (UniqueConstraint("source_id", "target_id", "label"),)
+    user_id: Mapped[uuid.UUID] = owner()
+    source_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("entities.id", ondelete="CASCADE"))
+    target_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("entities.id", ondelete="CASCADE"), index=True
+    )
+    label: Mapped[str] = mapped_column(Text)
+
+
+class RelationshipEvidence(Base):
+    """The passages that state a relationship. A relationship without any is removed."""
+
+    __tablename__ = "relationship_evidence"
+    __table_args__ = (UniqueConstraint("relationship_id", "chunk_id"),)
+    relationship_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("relationships.id", ondelete="CASCADE")
+    )
+    chunk_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("chunks.id", ondelete="CASCADE"), index=True
+    )
+
+
+class ResearchRun(Base):
+    __tablename__ = "research_runs"
+    user_id: Mapped[uuid.UUID] = owner()
+    question: Mapped[str] = mapped_column(Text)
+    # queued, running, complete, not_found, cancelled, timed_out or failed
+    status: Mapped[str] = mapped_column(Text, default="queued")
+    cancel_requested: Mapped[bool] = mapped_column(default=False)
+    steps: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    report: Mapped[str] = mapped_column(Text, default="")
+    # Copies of the cited passages, like the citations table.
+    sources: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    error: Mapped[str | None] = mapped_column(Text)
+    latency_ms: Mapped[int | None]

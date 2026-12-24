@@ -46,7 +46,13 @@ def _source(marker: int, hit: Hit) -> dict[str, Any]:
 
 
 async def _save(
-    conversation_id: uuid.UUID, text: str, status: str, hits: list[Hit], model: str, started: float
+    conversation_id: uuid.UUID,
+    text: str,
+    status: str,
+    hits: list[Hit],
+    model: str,
+    started: float,
+    retrieval_ms: int | None = None,
 ) -> dict[str, Any]:
     content, used = clean_citations(text, len(hits))
     message = Message(
@@ -57,6 +63,7 @@ async def _save(
         status=status,
         model=model,
         latency_ms=round((time.monotonic() - started) * 1000),
+        retrieval_ms=retrieval_ms,
     )
     async with SessionLocal() as db:
         db.add(message)
@@ -94,6 +101,7 @@ async def _generate(
     chat = get_chat()
     text = ""
     hits: list[Hit] = []
+    retrieval_ms: int | None = None
     try:
         async with SessionLocal() as db:
             # The newest message is the question itself.
@@ -108,10 +116,14 @@ async def _generate(
             ]
         async with _slots:
             query = await _standalone(question, turns)
+            searched = time.monotonic()
             async with SessionLocal() as db:
                 result = await search(db, user_id, query)
+            retrieval_ms = round((time.monotonic() - searched) * 1000)
             if not result.relevant:
-                saved = await _save(conversation_id, NOT_FOUND, "not_found", [], "none", started)
+                saved = await _save(
+                    conversation_id, NOT_FOUND, "not_found", [], "none", started, retrieval_ms
+                )
                 await events.put(("done", saved))
                 return
             hits = result.hits
@@ -122,18 +134,18 @@ async def _generate(
                 text += token
                 await events.put(("token", {"text": token}))
         status = "not_found" if text.strip().startswith(NOT_FOUND) else "complete"
-        saved = await _save(conversation_id, text, status, hits, chat.model, started)
+        saved = await _save(conversation_id, text, status, hits, chat.model, started, retrieval_ms)
         await events.put(("done", saved))
     except asyncio.CancelledError:
         # The reader closed the page or pressed Stop. Keep what was written so far.
-        await _save(conversation_id, text, "cancelled", hits, chat.model, started)
+        await _save(conversation_id, text, "cancelled", hits, chat.model, started, retrieval_ms)
     except Exception as error:
         shown = "Something went wrong while answering. Try again."
         if isinstance(error, ProviderError):
             shown = str(error)
         else:
             log.exception("answer failed in conversation %s", conversation_id)
-        await _save(conversation_id, text, "failed", hits, chat.model, started)
+        await _save(conversation_id, text, "failed", hits, chat.model, started, retrieval_ms)
         await events.put(("error", {"message": shown}))
     finally:
         events.put_nowait(None)

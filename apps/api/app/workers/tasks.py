@@ -6,6 +6,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import SessionLocal
+from app.graph.extract import build_graph
 from app.models import Document, Task
 from app.providers import ProviderError
 from app.study.generate import Progress, make_flashcards, summarize
@@ -13,7 +14,11 @@ from app.workers.queue import enqueue
 
 log = logging.getLogger(__name__)
 Runner = Callable[[uuid.UUID, uuid.UUID, Progress], Awaitable[None]]
-RUNNERS: dict[str, Runner] = {"summary": summarize, "flashcards": make_flashcards}
+RUNNERS: dict[str, Runner] = {
+    "summary": summarize,
+    "flashcards": make_flashcards,
+    "graph": build_graph,
+}
 
 
 async def start_task(db: AsyncSession, document: Document, kind: str) -> Task:

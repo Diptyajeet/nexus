@@ -21,15 +21,15 @@ Replace words such as "it" or "that" with what they refer to. Keep the language 
 If it already stands alone, return it unchanged. Reply with the question only."""
 
 
-def _safe(text: str) -> str:
+def safe_text(text: str) -> str:
     """Stop a document from closing its own <source> tag."""
     return re.sub(r"<(/?)(source)", r"‹\1\2", text, flags=re.IGNORECASE)
 
 
 def format_sources(hits: Sequence[Hit]) -> str:
     return "\n\n".join(
-        f'<source id="{i}" title="{_safe(hit.title).replace(chr(34), "")}" page="{hit.page}">\n'
-        f"{_safe(hit.text)}\n</source>"
+        f'<source id="{i}" title="{safe_text(hit.title).replace(chr(34), "")}" page="{hit.page}">\n'
+        f"{safe_text(hit.text)}\n</source>"
         for i, hit in enumerate(hits, start=1)
     )
 
