@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS recorded demo</title>
+<meta name="description" content="Ask your documents questions, and open the exact page behind every answer. A recorded demo of NEXUS.">
+<meta property="og:title" content="NEXUS">
+<meta property="og:description" content="Ask your documents questions, and open the exact page behind every answer.">
+<meta property="og:image" content="https://diptyajeet.github.io/nexus/images/ask.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffc2da'/%3E%3Cpath d='M4 4l8 8M12 4l-8 8' stroke='%2315201f' stroke-width='2.4'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Schibsted Grotesk";src:url(fonts/schibsted-grotesk.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Literata;src:url(fonts/literata.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{color-scheme:light dark;--desk:light-dark(#e6eaeb,#0d1314);--sheet:light-dark(#f8fafa,#141c1d);--ink:light-dark(#15201f,#e6eded);--soft:light-dark(#4d5b5b,#9dadad);--line:light-dark(#cbd3d4,#2c393a);--control:light-dark(#7b898a,#6b7c7d);--accent:light-dark(#c01058,#ff7eae);--on-accent:light-dark(#fff,#2b0214);--mark:light-dark(#ffc2da,#7d1c46)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3,p{margin:0}
+h1{font:600 clamp(2rem,4.6vw,3.25rem)/1.08 Literata,Georgia,serif;max-width:20ch;text-wrap:balance}
+h1 mark{background:linear-gradient(transparent 27%,var(--mark) 27% 88%,transparent 88%);color:inherit;padding-inline:.12em;margin-inline:-.12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+h2{font:600 clamp(1.5rem,2.6vw,2rem)/1.2 Literata,Georgia,serif}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;padding-block:14px}
+.logo{font-weight:700;font-size:1.25rem}.logo b{background:var(--mark)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--control);border-radius:6px;font-weight:600;text-decoration:none;background:var(--sheet)}
+.btn:hover{border-color:var(--ink)}
+.intro{display:grid;gap:16px 48px;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:end;padding-block:clamp(16px,3vw,36px) 28px}
+.intro p{color:var(--soft);max-width:52ch}
+.app{display:grid;gap:8px;grid-template-columns:15.5rem minmax(0,1fr) minmax(0,1fr);height:min(40rem,82vh)}
+.app>*{background:var(--sheet);border-radius:8px;overflow:auto}
+.ask{padding:16px 10px}.ask h2,.src h2{font:600 1rem/1.4 "Schibsted Grotesk",system-ui,sans-serif}
+.ask h2{padding:0 10px 8px}
+.ask button{display:block;width:100%;min-height:44px;padding:10px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;line-height:1.4;text-align:left;cursor:pointer}
+.ask button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.ask button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:600}
+.chat{padding:28px clamp(16px,2.4vw,32px);display:flex;flex-direction:column;gap:22px}
+.q{border-left:2px solid var(--ink);padding-left:16px;font-size:1.125rem;font-weight:600;line-height:1.45}
+.answer{font:1.0625rem/1.65 Literata,Georgia,serif}
+.answer>*+*{margin-top:.8em}.answer ol,.answer ul{margin-bottom:0;padding-left:1.4em}.answer li+li{margin-top:.35em}
+.cite{display:inline-flex;align-items:center;justify-content:center;position:relative;min-width:1.7em;height:1.7em;margin:0 .2em;padding:0 .3em;border:0;border-radius:3px;background:var(--mark);color:var(--ink);font:600 .8em/1 "Schibsted Grotesk",sans-serif;cursor:pointer;vertical-align:.08em}
+.cite::after{content:"";position:absolute;inset:-9px}
+.cite:hover,.cite[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.meta{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;color:var(--soft);font-size:.9375rem}
+.meta button{min-height:44px;padding:0 14px;border:1px solid var(--control);border-radius:6px;background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.src{display:flex;flex-direction:column;overflow:hidden!important}
+.src header{gap:10px;justify-content:flex-start;padding:14px 16px;border-bottom:1px solid var(--line)}
+.src header span{background:var(--accent);color:var(--on-accent);border-radius:3px;padding:2px 8px;font-weight:600}
+.src header small{color:var(--soft);font-size:.9375rem;margin-left:auto;white-space:nowrap}
+.src h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.page{flex:1;overflow:auto;padding:16px}
+.page img{display:block;width:100%;height:auto;box-shadow:0 1px 4px rgb(0 0 0/.25)}
+.page pre{margin:0;white-space:pre-wrap;overflow-wrap:break-word;font:1rem/1.6 Literata,Georgia,serif}
+.page pre mark{background:var(--mark);color:inherit}
+.page p{color:var(--soft);max-width:34ch}
+.note{padding-block:12px 0;color:var(--soft);font-size:.9375rem}
+section{padding-block:clamp(40px,6vw,72px) 0}
+.shots{display:grid;gap:28px 24px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px}
+figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}
+figcaption{padding-top:10px;color:var(--soft)}figcaption strong{color:var(--ink)}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:24px 0 0}
+dl div{border-top:2px solid var(--ink);padding-top:12px;display:flex;flex-direction:column-reverse;justify-content:flex-end}
+dd{margin:0;font:600 clamp(1.75rem,3.4vw,2.5rem)/1.15 Literata,Georgia,serif}dt{color:var(--soft)}
+section>p{color:var(--soft);max-width:68ch;margin-top:12px}
+pre.run{margin:20px 0 0;padding:16px 18px;overflow-x:auto;background:var(--sheet);border-radius:8px;font:.9375rem/1.7 ui-monospace,Consolas,monospace}
+footer{padding-block:48px 40px;color:var(--soft);display:flex;flex-wrap:wrap;gap:8px 24px}
+@media(max-width:1000px){.app{grid-template-columns:repeat(2,minmax(0,1fr));height:auto}.ask{grid-column:1/-1}.chat,.src{height:min(34rem,80vh)}}
+@media(max-width:700px){.intro{grid-template-columns:minmax(0,1fr)}.app{grid-template-columns:minmax(0,1fr)}.chat{height:auto;min-height:20rem}.src{height:auto;max-height:80vh}.shots{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><span class="logo">ne<b>x</b>us</span><a class="btn" href="https://github.com/Diptyajeet/nexus">Code on GitHub</a></header>
+<main>
+<div class="intro">
+<h1>Ask your documents. Open <mark>the exact page</mark> behind every answer.</h1>
+<p>NEXUS runs on your own computer with a local AI model, so your documents never leave it. This page replays real answers from the app. Pick a question, then select a pink number to see its source.</p>
+</div>
+<div class="app">
+<nav class="ask" aria-label="Recorded questions"><h2>Recorded questions</h2><div id="questions"></div></nav>
+<div class="chat" role="region" aria-label="Answer" tabindex="0"><p class="q" id="question"></p><div class="answer" id="answer"></div><div class="meta"><span id="time" role="status"></span><button type="button" id="replay">Replay</button></div></div>
+<aside class="src" id="source" aria-label="Source"><header id="head"></header><div class="page" id="page" tabindex="0" role="region" aria-label="Source page"></div></aside>
+</div>
+<noscript><p class="note">The replay needs JavaScript. The screenshots below work without it.</p></noscript>
+<p class="note">This is a recording, not the live app: you cannot type your own question here. Text appears at the speed it did on a Radeon RX 9070 XT. The documents are invented and were written for this project.</p>
+
+<section>
+<h2>More than questions and answers</h2>
+<div class="shots">
+<figure><a href="images/review.png"><img src="images/review.png" width="1440" height="860" loading="lazy" alt="A flashcard about the lighthouse beside its highlighted source page"></a><figcaption><strong>Review.</strong> Flashcards made from a document, each linked to its page, with spaced repetition.</figcaption></figure>
+<figure><a href="images/graph.png"><img src="images/graph.png" width="1440" height="860" loading="lazy" alt="A graph linking the lighthouse tower to people and objects, with the passage behind one link"></a><figcaption><strong>Graph.</strong> People, places and things, with the passage behind every link.</figcaption></figure>
+<figure><a href="images/research.png"><img src="images/research.png" width="1440" height="860" loading="lazy" alt="A research report comparing two harbours, with its steps and a highlighted source"></a><figcaption><strong>Research.</strong> Plans a bigger question, checks what is missing and writes a cited report.</figcaption></figure>
+<figure><a href="images/dark.png"><img src="images/dark.png" width="1440" height="860" loading="lazy" alt="A document summary in the dark theme, with a page number beside each point"></a><figcaption><strong>Summaries.</strong> Every point carries its page number. Shown in the dark theme.</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2>Measured on 50 test questions</h2>
+<dl>
+<div><dt>answers held the expected facts</dt><dd>38 of 40</dd></div>
+<div><dt>unanswerable questions refused</dt><dd>10 of 10</dd></div>
+<div><dt>answerable questions wrongly refused</dt><dd>0 of 40</dd></div>
+<div><dt>typical time for a full answer</dt><dd>0.9 s</dd></div>
+</dl>
+<p>One run on one computer, with 10 documents written for this project, so expect different scores on yours. The <a href="https://github.com/Diptyajeet/nexus#measured-results">full results</a> include the options that lost and the known limits.</p>
+</section>
+
+<section>
+<h2>Run it on your own documents</h2>
+<p>You need Docker, Ollama and about 25 GB of free space. It is free, and no paid AI service is involved.</p>
+<pre class="run" tabindex="0"><code>ollama pull qwen3:14b
+ollama pull bge-m3
+git clone https://github.com/Diptyajeet/nexus.git
+cd nexus
+cp .env.example .env
+docker compose up -d --build --wait</code></pre>
+<p>The <a href="https://github.com/Diptyajeet/nexus#set-it-up">setup guide</a> covers smaller GPUs, AMD cards and sample data.</p>
+</section>
+</main>
+<footer><a href="https://github.com/Diptyajeet/nexus">GitHub</a><span>Built with FastAPI, PostgreSQL, Next.js and Ollama</span></footer>
+</div>
+<script src="recording.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

@@ -24,3 +24,5 @@ models/*.onnx
 *.log
 .DS_Store
 desktop.ini
+# copied from docs/images when the demo page is published
+site/images/
