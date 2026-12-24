@@ -1,6 +1,6 @@
 # Evaluation results
 
-Run on 2026-12-24 18:02 UTC. 50 questions (10 unanswerable), 10 documents. Chat and judge: `qwen3:14b`. Embeddings: `bge-m3`. Reranker: `Xenova/ms-marco-MiniLM-L-6-v2` on the CPU. Similarity threshold: 0.4.
+Run on 2026-12-24 18:02 UTC. 50 questions (10 unanswerable), 10 documents. Chat: `qwen3:14b`. Judge: `qwen3:14b`. Embeddings: `bge-m3`. Reranker: `Xenova/ms-marco-MiniLM-L-6-v2` on the CPU. Similarity threshold: 0.4.
 
 | Measure | `vector` | `hybrid` | `hybrid_rerank` |
 |---|---|---|---|
@@ -38,4 +38,4 @@ The best cosine similarity for each question, which decides whether the model is
 
 - One run on one computer. With 40 answerable questions, one question moves a score by 2.5 points.
 - `Expected facts` is a plain text match against the labelled facts.
-- `Claims judged supported` comes from a small local model, the same one that wrote the answers. It is unreliable, so treat it as a pointer. Every verdict is in the `-judgements.jsonl` file for review.
+- `Claims judged supported` comes from a small local model, not from a person. It is unreliable, so treat it as a pointer. Every verdict is in the `-judgements.jsonl` file for review.

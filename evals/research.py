@@ -1,6 +1,6 @@
 """Compare research mode with normal chat on 10 complex questions, using the real models.
 
-    docker compose --profile evals run --rm --entrypoint "python /evals/research.py" evals
+docker compose --profile evals run --rm --entrypoint "python /evals/research.py" evals
 """
 
 import asyncio
@@ -10,14 +10,15 @@ import time
 from datetime import UTC, datetime
 from typing import Any
 
+from run import HERE, RESULTS, Row, answer, judge, load_corpus, percentile
+from sqlalchemy import delete
+
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.models import User
 from app.providers.ollama import OllamaChat
 from app.research.pipeline import Report, research
 from app.retrieval.search import SearchResult, search
-from run import HERE, RESULTS, Row, answer, judge, load_corpus, percentile
-from sqlalchemy import delete
 
 
 def covered(text: str, facts: list[str]) -> list[str]:
@@ -49,9 +50,7 @@ async def main() -> None:
 
         report = Report()
         started = time.perf_counter()
-        await asyncio.wait_for(
-            research(user_id, text, on_step, lambda _: None, report), limit
-        )
+        await asyncio.wait_for(research(user_id, text, on_step, lambda _: None, report), limit)
         row = Row(question, SearchResult(report.sources, 1.0), 0)
         row.answer, row.cited = report.text, report.cited
         row.status = "complete" if report.found else "not_found"
@@ -73,7 +72,9 @@ async def main() -> None:
         return f"{found}/{total} ({100 * found / total:.0f}%)"
 
     def complete(group: list[Row]) -> str:
-        n = sum(len(covered(r.answer, r.question["expect"])) == len(r.question["expect"]) for r in group)
+        n = sum(
+            len(covered(r.answer, r.question["expect"])) == len(r.question["expect"]) for r in group
+        )
         return f"{n}/{len(group)}"
 
     def supported(group: list[Row]) -> str:
@@ -83,7 +84,10 @@ async def main() -> None:
     measures: list[tuple[str, Any]] = [
         ("Expected facts found", facts),
         ("Questions with every expected fact", complete),
-        ("Distinct sources cited, mean", lambda g: f"{statistics.mean(len(r.cited) for r in g):.1f}"),
+        (
+            "Distinct sources cited, mean",
+            lambda g: f"{statistics.mean(len(r.cited) for r in g):.1f}",
+        ),
         ("Claims judged supported (automated)", supported),
         ("Time, median", lambda g: f"{percentile([r.total_ms for r in g], 0.5) / 1000:.1f} s"),
         ("Time, slowest", lambda g: f"{max(r.total_ms for r in g) / 1000:.1f} s"),

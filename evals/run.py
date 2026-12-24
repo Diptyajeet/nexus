@@ -194,7 +194,9 @@ def share(values: list[bool]) -> str:
     )
 
 
-def report(modes: dict[str, list[Row]], questions: int, documents: int, chat: str) -> str:
+def report(
+    modes: dict[str, list[Row]], questions: int, documents: int, chat: str, judge_name: str
+) -> str:
     settings = get_settings()
     names = list(modes)
     table: dict[str, list[str]] = {}
@@ -260,7 +262,7 @@ def report(modes: dict[str, list[Row]], questions: int, documents: int, chat: st
         "# Evaluation results",
         "",
         f"Run on {datetime.now(UTC):%Y-%m-%d %H:%M} UTC. {questions} questions ({len(no)} unanswerable), "
-        f"{documents} documents. Chat and judge: `{chat}`. Embeddings: `{settings.embedding_model}`. "
+        f"{documents} documents. Chat: `{chat}`. Judge: `{judge_name}`. Embeddings: `{settings.embedding_model}`. "
         f"Reranker: `{settings.rerank_model}` on the CPU. Similarity threshold: {settings.min_similarity}.",
         "",
         "| Measure | " + " | ".join(f"`{n}`" for n in names) + " |",
@@ -285,7 +287,7 @@ def report(modes: dict[str, list[Row]], questions: int, documents: int, chat: st
         "",
         "- One run on one computer. With 40 answerable questions, one question moves a score by 2.5 points.",
         "- `Expected facts` is a plain text match against the labelled facts.",
-        "- `Claims judged supported` comes from a small local model, the same one that wrote the answers. "
+        "- `Claims judged supported` comes from a small local model, not from a person. "
         "It is unreliable, so treat it as a pointer. Every verdict is in the `-judgements.jsonl` file for review.",
         "",
     ]  # fmt: skip
@@ -334,7 +336,7 @@ async def main() -> None:
         await db.execute(delete(User).where(User.id == user_id))
         await db.commit()
 
-    text = report(modes, len(questions), documents, chat.model)
+    text = report(modes, len(questions), documents, chat.model, judge_model.model)
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / f"{args.out}.md").write_text(text, encoding="utf-8", newline="\n")
     with (RESULTS / f"{args.out}-details.jsonl").open("w", encoding="utf-8", newline="\n") as file:
