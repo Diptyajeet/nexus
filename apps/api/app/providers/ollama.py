@@ -34,6 +34,7 @@ class OllamaChat:
             "messages": messages,
             "stream": stream,
             "think": False,
+            "keep_alive": "30m",
             "options": {
                 # Set explicitly: Ollama can silently cut a prompt that exceeds its default.
                 "num_ctx": self.settings.context_length,

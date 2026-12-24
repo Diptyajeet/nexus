@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 export const dynamic = "force-dynamic";
 
 const API = process.env.API_INTERNAL_URL ?? "http://localhost:8000";
-const FORWARD = ["content-type", "content-length", "cookie", "accept", "range"];
+const FORWARD = ["content-type", "content-length", "cookie", "accept", "range", "x-filename"];
 
 /**
  * Passes /api requests to FastAPI, so the browser sees one origin and the session cookie stays

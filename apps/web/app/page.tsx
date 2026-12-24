@@ -1,14 +1,11 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Wordmark } from "@/components/wordmark";
+import { Workspace } from "@/components/workspace";
 
-export default async function Home() {
+type Props = { searchParams: Promise<{ c?: string | string[] }> };
+
+export default async function Home({ searchParams }: Props) {
   if (!(await cookies()).has("nexus_session")) redirect("/login");
-  return (
-    <main className="flex items-center justify-between p-6">
-      <Wordmark />
-      <ThemeToggle />
-    </main>
-  );
+  const { c } = await searchParams;
+  return <Workspace initialConversation={typeof c === "string" ? c : null} />;
 }

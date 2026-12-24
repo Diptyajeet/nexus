@@ -20,3 +20,10 @@ Detected 2026-12-24: Windows 11 Enterprise (build 26200), Ryzen 5 7600X (6 cores
 | Ports are published on 127.0.0.1 only | The app is for one computer, so nothing is exposed to the network |
 | `clock_timestamp()` for `created_at` | Rows saved in one transaction keep their order |
 | Tests use one database and one Redis index per pytest worker | They can run in parallel without affecting each other |
+| A chunk never crosses a PDF page | The page on a citation is always exact. The cost is some shorter chunks |
+| Uploads send the raw file as the request body | The size limit applies while the file is arriving, not after it is stored. The name travels in a header |
+| Vector and keyword search run as two queries, fused in Python | Fusion can be unit-tested and explained on its own, and Phase 2 can switch each part on and off |
+| Token counts are estimated from characters and words | No tokenizer to ship per model. The estimate errs high, and prompt budgets leave room |
+| Generation runs in its own task | A closed page cancels the model at once, and the partial answer is still saved |
+| Anything but a PDF is served as `text/plain` | An uploaded HTML file can never run in the app's origin |
+| Phase 1 started before CI ran on GitHub | Approved by the project owner on 2026-12-24, because the repository did not exist yet |

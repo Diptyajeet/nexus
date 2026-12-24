@@ -90,3 +90,94 @@
     scroll-behavior: auto !important;
   }
 }
+
+@layer components {
+  .answer > * + * {
+    margin-top: 0.8em;
+  }
+  .answer :is(ul, ol) {
+    padding-left: 1.4em;
+  }
+  .answer ul {
+    list-style: disc;
+  }
+  .answer ol {
+    list-style: decimal;
+  }
+  .answer li + li {
+    margin-top: 0.3em;
+  }
+  .answer :is(h1, h2, h3, h4) {
+    font-family: var(--font-ui), sans-serif;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .answer :is(pre, table) {
+    display: block;
+    overflow-x: auto;
+  }
+  .answer :is(code, pre) {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.875em;
+  }
+  .answer pre {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0.75em 1em;
+  }
+  .answer :is(td, th) {
+    border-bottom: 1px solid var(--line);
+    padding: 0.35em 0.9em 0.35em 0;
+    text-align: left;
+  }
+
+  /* pdf.js places transparent text over the page image, so it can be selected and highlighted. */
+  .pdf-text {
+    position: absolute;
+    inset: 0;
+    line-height: 1;
+    text-align: initial;
+    transform-origin: 0 0;
+    forced-color-adjust: none;
+    --min-font-size: 1;
+    --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+    --min-font-size-inv: calc(1 / var(--min-font-size));
+  }
+  .pdf-text :is(span, br) {
+    position: absolute;
+    white-space: pre;
+    color: transparent;
+    transform-origin: 0% 0%;
+  }
+  .pdf-text > :not(.markedContent),
+  .pdf-text .markedContent span:not(.markedContent) {
+    font-size: calc(var(--text-scale-factor) * var(--font-height, 0));
+    transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(var(--min-font-size-inv));
+  }
+  /* The page itself is always white paper, so this mark does not follow the theme. */
+  .pdf-text .hit {
+    background: linear-gradient(#ff6fa8, #ff6fa8) no-repeat 0 0 / 100% 100%;
+    opacity: 0.42;
+    animation: sweep 420ms ease-out;
+  }
+  .text-hit {
+    background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 100% 100%;
+    color: var(--ink);
+    animation: sweep 420ms ease-out;
+  }
+}
+
+@keyframes sweep {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
