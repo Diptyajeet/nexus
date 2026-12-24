@@ -27,3 +27,16 @@ Detected 2026-12-24: Windows 11 Enterprise (build 26200), Ryzen 5 7600X (6 cores
 | Generation runs in its own task | A closed page cancels the model at once, and the partial answer is still saved |
 | Anything but a PDF is served as `text/plain` | An uploaded HTML file can never run in the app's origin |
 | Phase 1 started before CI ran on GitHub | Approved by the project owner on 2026-12-24, because the repository did not exist yet |
+| Hybrid search is the default | Same answer score as vector search (38/40), but it refused all 10 unanswerable questions and wrongly refused none. The lead is within noise |
+| Reranking is off | It took search from 27 to 195 ms (median) and answers fell from 38/40 to 36/40. The code stays, so the evaluation can compare it |
+| Similarity threshold 0.40 | It blocks no answerable question. 0.45 blocked one. It was tuned on the questions it is measured on |
+| `qwen3:14b` stays the default model | `qwen3:8b` scored 37/40 and wrongly refused 2/40. It is the documented choice for smaller GPUs and the fallback if the main model is missing |
+| Equal keyword scores are ordered by position and text | Ordering by random id made the evaluation change between runs |
+| The database clock decides which cards are due | The app and database clocks differ slightly, so new cards were briefly "not due" |
+| Flashcards use the SM-2 method | Simple, well known and easy to test. No extra dependency |
+| The graph is built when the user asks, per document | It takes a few seconds of GPU time per passage, which would delay every upload |
+| Entities merge at 0.92 similarity, and never when their numbers differ | Codes such as TG-114 and TG-208 look alike to an embedding model |
+| Graph positions come from d3-force and are computed once | React Flow draws but does not arrange. A still picture is easier to read |
+| Research runs in the worker and the page polls it | It survives a closed tab. A step list does not need streaming |
+| The demo command makes its own account with a random password | No fixed password ships with the project |
+| Models load when the API starts | The first question after a cold start took 29 s |

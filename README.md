@@ -14,7 +14,7 @@ computer: the documents, the database and the language model never leave it, and
 - **Graph**: people, places and things, and how they connect. Every link shows the passage behind it.
 - **Research**: plans, searches, checks what is missing, searches at most once more, and writes a
   cited report. It has a time limit and a stop button.
-- **Activity**: documents, topics, review progress and search times.
+- **Activity**: documents, topics, review progress and search times ([screenshot](docs/images/activity.png)).
 
 | | |
 |---|---|
@@ -101,7 +101,51 @@ it is fenced off in the prompt, cannot trigger anything, and is never served as 
 
 ## Measured results
 
-<!-- RESULTS -->
+All numbers come from one run on 24 December 2026, on a Radeon RX 9070 XT (16 GB) and a Ryzen 5 7600X.
+The test set is 10 original documents and 50 questions, 10 of which the documents cannot answer. With 40
+answerable questions, one question moves a score by 2.5 points, so small gaps mean little.
+
+| `qwen3:14b`, `bge-m3` | Vector only | **Hybrid (default)** | Hybrid + reranker |
+|---|---|---|---|
+| Right passage in the top 8 (Recall@8) | 1.000 | **1.000** | 0.975 |
+| Right passage in the top 3 (Recall@3) | 0.988 | **0.912** | 0.963 |
+| Mean reciprocal rank | 0.933 | **0.900** | 0.917 |
+| Search time, median / 95th percentile | 27 / 39 ms | **27 / 40 ms** | 195 / 329 ms |
+| Answers containing the expected facts | 38/40 | **38/40** | 36/40 |
+| Unanswerable questions refused | 9/10 | **10/10** | 10/10 |
+| Answerable questions wrongly refused | 1/40 | **0/40** | 1/40 |
+| Claims judged supported by their source\* | 57/58 | **59/59** | 56/57 |
+| First word / full answer, median | 0.5 / 1.0 s | **0.5 / 0.9 s** | 0.7 / 1.3 s |
+
+\* Judged by `qwen3:14b` itself, not by a person, so treat it as a pointer.
+
+What these decided:
+
+- **Hybrid search is the default, narrowly.** Vector search alone ranked passages slightly better. Hybrid
+  refused every unanswerable question and wrongly refused none, but that lead is one question each way.
+- **The reranker is off.** It made search about seven times slower and answers no better.
+- **The 14B model stays the default.** `qwen3:8b` found the facts in 37/40 answers and wrongly refused 2/40,
+  but it was faster (0.6 s per answer) and is a good choice for smaller GPUs.
+- **The "not found" threshold is 0.40.** It was chosen on these same questions, so it may be less accurate
+  on yours. It catches only 2 of the 10 unanswerable questions. The model itself refuses the rest.
+
+**Research mode against normal chat**, on 10 questions that need several passages:
+
+| | Normal chat | Research mode |
+|---|---|---|
+| Expected facts found | 47/54 (87%) | 51/54 (94%) |
+| Questions with every fact | 6/10 | 7/10 |
+| Time, median / slowest | 2.3 / 3.7 s | 5.9 / 9.6 s |
+
+**Other checks:** a 100-page PDF was ready in 20 seconds while the library kept answering in under 10 ms. The
+graph kept to 17 ms per frame while panning 300 items and 420 links.
+
+Run them yourself. Results go to [`evals/results`](evals/results), with every answer and verdict:
+
+```sh
+docker compose --profile evals run --rm evals
+docker compose --profile evals run --rm --entrypoint "python /evals/research.py" evals
+```
 
 ## Limitations
 
@@ -110,6 +154,9 @@ it is fenced off in the prompt, cannot trigger anything, and is never served as 
 - The model can still misread a source. Open the citation when it matters.
 - Tables and multi-column PDFs are read as plain lines, so their structure can be lost.
 - One answer is generated at a time by default. Building a graph takes a few seconds per passage.
+- Graph links are written by the model. Some are clumsy or point the wrong way, so check the passage. When
+  many items meet in one spot, link labels can overlap.
+- Research mode never needed its second search in the evaluation, so only automated tests cover it.
 - Very long documents are sampled evenly for summaries and flashcards, not read in full.
 - The evaluation corpus is small and was written for this project, so expect different scores on yours.
 

@@ -7,6 +7,8 @@ The full brief is `docs/BRIEF.md`. Resume from `docs/PROGRESS.md`. Choices go in
 
 ```sh
 cp .env.example .env && docker compose up -d --build --wait   # app on http://localhost:3000
+docker compose --profile demo run --rm demo     # sample data and a sign-in
+docker compose --profile evals run --rm evals   # evaluation, needs Ollama (--retrieval-only for search)
 
 # apps/api (tests need: docker compose up -d db redis)
 uv sync
@@ -24,7 +26,7 @@ pnpm e2e                              # needs the stack running with PROVIDER=fa
 ## Layout
 
 - `apps/api/app/api`: routes only, no business logic
-- `apps/api/app/{core,models,ingestion,retrieval,generation,providers,workers}`: the logic
+- `apps/api/app/{core,models,ingestion,retrieval,generation,study,graph,research,providers,workers}`: the logic
 - `apps/api/migrations`, `apps/api/tests`
 - `apps/web`: Next.js. The browser calls `/api/*`, and `app/api/[...path]/route.ts` passes it to FastAPI
 - `evals`: corpus, questions, runner, results
