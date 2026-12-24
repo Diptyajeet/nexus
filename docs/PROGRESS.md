@@ -53,7 +53,7 @@ GPU check, 2026-12-24: `qwen3:14b` with an 8192 context, `ollama ps` reported 10
 
 | Done when | State |
 |---|---|
-| A stranger can run the project using only the README | CLEAN_CLONE |
+| A stranger can run the project using only the README | Passed 2026-12-24 on the build machine: fresh clone, empty volumes, README steps, demo data, then a cited answer in the browser. Not yet tried on another computer, and Docker reused cached layers and the models were already downloaded |
 
 ## Next
 
