@@ -40,3 +40,4 @@ Detected 2026-12-24: Windows 11 Enterprise (build 26200), Ryzen 5 7600X (6 cores
 | Research runs in the worker and the page polls it | It survives a closed tab. A step list does not need streaming |
 | The demo command makes its own account with a random password | No fixed password ships with the project |
 | Models load when the API starts | The first question after a cold start took 29 s |
+| Private access goes through Tailscale Serve, not a public deployment | Documents and models stay on the owner's computer, at no cost. Chosen by the project owner on 2026-12-25 |

@@ -67,6 +67,20 @@ NEXUS was built on a Radeon RX 9070 XT (16 GB) under Windows 11.
   update the driver, close other programs that use video memory, or use `qwen3:8b`.
 - You do not need CUDA or `nvidia-smi`. Those are for NVIDIA cards.
 
+### Use it from your phone or laptop
+
+[Tailscale](https://tailscale.com/download) can share NEXUS with your own devices without making it public.
+Install it on this computer and on the device, sign in to both with the same account, then run:
+
+```sh
+tailscale serve --bg http://127.0.0.1:3000
+```
+
+It prints a private HTTPS address and may first ask you to turn on HTTPS certificates. Those list the
+computer's Tailscale name in a public log. Do not use Tailscale Funnel: it makes NEXUS public, and anyone
+who can open NEXUS can create an account. The computer must be on and awake. To stop sharing, run
+`tailscale serve --https=443 off`.
+
 ## How it works
 
 ```mermaid
