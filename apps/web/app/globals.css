@@ -195,6 +195,14 @@
 .react-flow__edge {
   cursor: pointer;
 }
+/* The library's base stylesheet leaves these two unstyled, and SVG fills default to black. */
+.react-flow__edge-textbg {
+  fill: var(--sheet);
+}
+.react-flow__edge-text {
+  fill: var(--soft);
+  font-size: 0.75rem;
+}
 .react-flow__edge:is(:hover, :focus-visible) .react-flow__edge-path {
   stroke: var(--ink);
   stroke-width: 2;

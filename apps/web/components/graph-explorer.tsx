@@ -156,6 +156,20 @@ function Explorer() {
     return () => cancelAnimationFrame(frame);
   }, [flow, nodes]);
 
+  // The evidence panel narrows the graph, so bring the chosen link back into view at the same zoom.
+  const hasEvidence = evidence !== null;
+  useEffect(() => {
+    const edge = graph?.edges.find((e) => e.id === picked);
+    const from = edge && positions?.get(edge.source);
+    const to = edge && positions?.get(edge.target);
+    if (!hasEvidence || !from || !to) return;
+    // Two frames: the library measures its new size at the end of the first.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => void flow.setCenter((from.x + to.x) / 2, (from.y + to.y) / 2, { zoom: flow.getZoom() }));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [flow, graph, positions, picked, hasEvidence]);
+
   function focus(id: string) {
     setCenter(id);
     setQuery("");

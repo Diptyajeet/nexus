@@ -101,8 +101,8 @@ export function ReviewSession() {
   }
 
   return (
-    <div className={view ? "grid min-h-full lg:h-full lg:grid-cols-2" : ""}>
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-6 py-10">
+    <div className={view ? "grid min-h-full lg:h-full lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)]" : ""}>
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-6 py-10 lg:overflow-y-auto">
         <h1 className="text-soft">
           {state.due_count} {state.due_count === 1 ? "card" : "cards"} due
         </h1>

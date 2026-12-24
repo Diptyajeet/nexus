@@ -46,3 +46,33 @@ test("the graph stays smooth with 300 visible nodes", async ({ page }) => {
   expect(median).toBeLessThan(34);
   expect(p95).toBeLessThan(100);
 });
+
+test("link labels are readable, and a chosen link stays in view beside its evidence", async ({ page }) => {
+  await page.request.post("/api/auth/signup", {
+    data: { email: `labels-${Date.now()}@example.com`, password: "a long test password" },
+  });
+  const nodes = ["tower", "engineer", "lamp", "keeper"].map((name, i) => ({ id: i ? `n${i}` : CENTER, name, kind: "object", degree: 1 }));
+  const edges = nodes.slice(1).map((n, i) => ({ id: `e${i}`, source: n.id, target: CENTER, label: "works on" }));
+  await page.route(/\/api\/graph(\?|$)/, (route) => route.fulfill({ json: { center: CENTER, nodes, edges, total: 4 } }));
+  await page.route(/\/api\/graph\/relationships\//, (route) =>
+    route.fulfill({ json: { source: "engineer", label: "works on", target: "tower", passages: [] } }),
+  );
+  await page.goto("/graph");
+  const label = page.locator(".react-flow__edge-textbg").first();
+  await expect(label).toBeAttached();
+  const colours = await label.evaluate((el) => [
+    getComputedStyle(el).fill,
+    getComputedStyle(el.parentElement!.querySelector("text")!).fill,
+  ]);
+  expect(colours).toEqual(["rgb(248, 250, 250)", "rgb(77, 91, 91)"]);
+
+  await page.locator(".react-flow__edge").first().dispatchEvent("click");
+  await expect(page.getByRole("complementary", { name: "Evidence" })).toBeVisible();
+  await expect
+    .poll(async () => {
+      const pane = (await page.getByTestId("graph").boundingBox())!;
+      const link = (await page.locator(".react-flow__edge.picked .react-flow__edge-textbg").boundingBox())!;
+      return Math.round(Math.abs(link.x + link.width / 2 - (pane.x + pane.width / 2)));
+    })
+    .toBeLessThan(12);
+});

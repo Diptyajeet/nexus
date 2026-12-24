@@ -91,7 +91,7 @@ export function ResearchDesk() {
   }
 
   return (
-    <div className={cn("grid min-h-full lg:h-full", view ? "lg:grid-cols-[15rem_minmax(0,1fr)_minmax(22rem,40%)]" : "lg:grid-cols-[15rem_minmax(0,1fr)]")}>
+    <div className={cn("grid min-h-full lg:h-full lg:grid-rows-[minmax(0,1fr)]", view ? "lg:grid-cols-[15rem_minmax(0,1fr)_minmax(22rem,40%)]" : "lg:grid-cols-[15rem_minmax(0,1fr)]")}>
       <nav aria-label="Past research" className="border-line p-3 max-lg:order-last max-lg:border-t lg:overflow-y-auto lg:border-r">
         <Button
           variant="outline"

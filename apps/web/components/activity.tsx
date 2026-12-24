@@ -146,8 +146,17 @@ function Columns({ items, columns }: { items: Item[]; columns: [string, string] 
         ))}
       </div>
       <p className="flex justify-between pt-1 text-sm text-soft" aria-hidden>
-        <span>{items[0]?.label}</span>
-        <span>{items.at(-1)?.label}</span>
+        {/* A few columns do not fill the width, so a label at the far end would point at nothing. */}
+        {items.length > 1 && items.length < 10 ? (
+          <span>
+            {items[0]?.label} to {items.at(-1)?.label}
+          </span>
+        ) : (
+          <>
+            <span>{items[0]?.label}</span>
+            {items.length > 1 && <span>{items.at(-1)?.label}</span>}
+          </>
+        )}
       </p>
       <details className="pt-2 text-sm">
         <summary className="cursor-pointer text-soft">Show as a table</summary>

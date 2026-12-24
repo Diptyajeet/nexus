@@ -15,7 +15,7 @@ export function layout(nodes: GraphNode[], edges: GraphEdge[], center: string | 
     ...(n.id === center && { fx: 0, fy: 0 }),
   }));
   forceSimulation(placed)
-    .force("link", forceLink<Placed, { source: string; target: string }>(edges.map((e) => ({ source: e.source, target: e.target }))).id((n) => n.id).distance(150).strength(0.25))
+    .force("link", forceLink<Placed, { source: string; target: string }>(edges.map((e) => ({ source: e.source, target: e.target }))).id((n) => n.id).distance(edges.length > 60 ? 150 : 210).strength(0.25))
     .force("charge", forceManyBody().strength(-420).distanceMax(900))
     .force("collide", forceCollide<Placed>((n) => n.radius).strength(0.9))
     .force("x", forceX(0).strength(0.035))
