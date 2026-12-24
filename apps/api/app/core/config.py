@@ -33,8 +33,8 @@ class Settings(BaseSettings):
     keep: int = 8
     source_token_budget: int = 4500
     # Best cosine similarity below which a question counts as "not in the documents".
-    # Provisional until Phase 2 measures it.
-    min_similarity: float = 0.45
+    # From evals/results: 0.40 blocks no answerable question, and the lowest scored 0.44.
+    min_similarity: float = 0.40
 
     session_days: int = 14
     cookie_secure: bool = False

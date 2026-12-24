@@ -10,6 +10,7 @@ from app.core.logging import setup_logging
 from app.ingestion.extract import ExtractError
 from app.ingestion.service import ingest, mark_failed
 from app.providers import ProviderError
+from app.workers import tasks
 
 log = logging.getLogger(__name__)
 MAX_TRIES = 4
@@ -30,13 +31,20 @@ async def ingest_document(ctx: dict[str, Any], document_id: str) -> None:
         await mark_failed(key, "Something went wrong while processing this file.")
 
 
+async def run_task(ctx: dict[str, Any], task_id: str) -> None:
+    await tasks.run(uuid.UUID(task_id))
+
+
 async def startup(ctx: dict[str, Any]) -> None:
     setup_logging()
 
 
 class WorkerSettings:
     # Results are not kept: a stored result would block queueing the same document again.
-    functions: ClassVar[list[Any]] = [func(ingest_document, keep_result=0, max_tries=MAX_TRIES)]
+    functions: ClassVar[list[Any]] = [
+        func(ingest_document, keep_result=0, max_tries=MAX_TRIES),
+        func(run_task, keep_result=0),
+    ]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)
     max_jobs = 2

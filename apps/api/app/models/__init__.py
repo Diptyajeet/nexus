@@ -108,3 +108,73 @@ class Citation(Base):
     document_title: Mapped[str] = mapped_column(Text)
     page: Mapped[int]
     quoted_text: Mapped[str] = mapped_column(Text)
+
+
+class Task(Base):
+    """A long model job on one document: a summary, flashcards or graph extraction."""
+
+    __tablename__ = "tasks"
+    __table_args__ = (UniqueConstraint("document_id", "kind"),)
+    user_id: Mapped[uuid.UUID] = owner()
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(Text)
+    # queued, running, ready or failed
+    status: Mapped[str] = mapped_column(Text, default="queued")
+    error: Mapped[str | None] = mapped_column(Text)
+    done: Mapped[int] = mapped_column(default=0)
+    total: Mapped[int] = mapped_column(default=0)
+
+
+class Summary(Base):
+    __tablename__ = "summaries"
+    user_id: Mapped[uuid.UUID] = owner()
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), unique=True
+    )
+    overview: Mapped[str] = mapped_column(Text)
+    model: Mapped[str] = mapped_column(Text)
+
+
+class SummaryPoint(Base):
+    __tablename__ = "summary_points"
+    summary_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("summaries.id", ondelete="CASCADE"), index=True
+    )
+    chunk_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("chunks.id", ondelete="CASCADE"), index=True
+    )
+    ordinal: Mapped[int]
+    text: Mapped[str] = mapped_column(Text)
+
+
+class Flashcard(Base):
+    """The scheduling fields hold the review progress, so it survives a restart."""
+
+    __tablename__ = "flashcards"
+    user_id: Mapped[uuid.UUID] = owner()
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    )
+    # Not nullable: a card without a source cannot exist.
+    chunk_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("chunks.id", ondelete="CASCADE"), index=True
+    )
+    question: Mapped[str] = mapped_column(Text)
+    answer: Mapped[str] = mapped_column(Text)
+    due_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+    interval_days: Mapped[float] = mapped_column(default=0.0)
+    ease: Mapped[float] = mapped_column(default=2.5)
+    repetitions: Mapped[int] = mapped_column(default=0)
+    lapses: Mapped[int] = mapped_column(default=0)
+    last_reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Review(Base):
+    __tablename__ = "reviews"
+    user_id: Mapped[uuid.UUID] = owner()
+    flashcard_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("flashcards.id", ondelete="CASCADE"), index=True
+    )
+    grade: Mapped[str] = mapped_column(Text)

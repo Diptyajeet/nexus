@@ -51,6 +51,7 @@ _VECTOR = text("""
 """)
 
 # Terms are joined with OR: with AND, a full-sentence question often matches nothing.
+# Equal scores are ordered by content, not by random id, so the same library ranks the same way.
 _KEYWORD = text("""
     WITH q AS (
       SELECT replace(plainto_tsquery('english', :query)::text, '&', '|')::tsquery AS ts
@@ -58,7 +59,7 @@ _KEYWORD = text("""
     SELECT c.id
     FROM chunks c, q
     WHERE c.user_id = :user_id AND c.tsv @@ q.ts
-    ORDER BY ts_rank_cd(c.tsv, q.ts) DESC, c.id
+    ORDER BY ts_rank_cd(c.tsv, q.ts) DESC, c.ordinal, c.text
     LIMIT :n
 """)
 

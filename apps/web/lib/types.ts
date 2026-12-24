@@ -45,3 +45,21 @@ export type View = {
   /** Changes on every click, so choosing the same citation twice scrolls to it again. */
   key: number;
 };
+
+export type SourceRef = { document_id: string; document_title: string; page: number; quoted_text: string };
+export type TaskState = { kind: string; status: "queued" | "running" | "ready" | "failed"; error: string | null; done: number; total: number };
+export type Card = {
+  id: string;
+  question: string;
+  answer: string;
+  due_at: string;
+  interval_days: number;
+  repetitions: number;
+  source: SourceRef;
+};
+export type Study = {
+  tasks: TaskState[];
+  overview: string | null;
+  points: { text: string; source: SourceRef }[];
+  cards: Card[];
+};

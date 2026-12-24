@@ -4,12 +4,27 @@ import { ChevronLeft, ChevronRight, FileText } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useEffect, useRef, useState } from "react";
 import { PdfPage } from "@/components/pdf-page";
+import { StudyNotes } from "@/components/study-notes";
 import { Button } from "@/components/ui/button";
 import { readError } from "@/lib/api";
 import { locate } from "@/lib/highlight";
-import type { View } from "@/lib/types";
+import type { SourceRef, View } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-export function SourceViewer({ view }: { view: View | null }) {
+type Tab = "document" | "summary" | "flashcards";
+const TABS: [Tab, string][] = [
+  ["document", "Document"],
+  ["summary", "Summary"],
+  ["flashcards", "Cards"],
+];
+
+type ViewerProps = { view: View | null; onOpenSource?: (source: SourceRef) => void };
+
+/** Pass onOpenSource to also offer the document's summary and flashcards. */
+export function SourceViewer({ view, onOpenSource }: ViewerProps) {
+  const [choice, setChoice] = useState<{ key: number; tab: Tab }>({ key: 0, tab: "document" });
+  // Opening another source always shows its page first.
+  const tab = view && choice.key === view.key ? choice.tab : "document";
   if (!view) {
     return (
       <div className="flex h-full flex-col items-start justify-center gap-3 p-8 text-soft">
@@ -32,8 +47,24 @@ export function SourceViewer({ view }: { view: View | null }) {
         <h2 className="min-w-0 flex-1 truncate font-semibold" title={view.title}>
           {view.title}
         </h2>
+        {onOpenSource && view.documentId && (
+          <div role="group" aria-label="Show" className="flex shrink-0 rounded-md border border-line p-0.5 text-sm">
+            {TABS.map(([name, label]) => (
+              <button
+                key={name}
+                aria-pressed={tab === name}
+                onClick={() => setChoice({ key: view.key, tab: name })}
+                className={cn("rounded-[4px] px-2 py-1", tab === name ? "bg-ink text-sheet" : "text-soft hover:text-ink")}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
-      {!view.documentId ? (
+      {tab !== "document" && view.documentId && onOpenSource ? (
+        <StudyNotes key={`${view.documentId}-${tab}`} documentId={view.documentId} tab={tab} onOpenSource={onOpenSource} />
+      ) : !view.documentId ? (
         <div className="space-y-4 overflow-y-auto p-6">
           <p className="text-soft">
             This document was deleted. The passage the answer used, from page {view.page}, was kept:

@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,12 +8,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Chat } from "@/components/chat";
 import { Library } from "@/components/library";
 import { SourceViewer } from "@/components/source-viewer";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { TopBar } from "@/components/top-bar";
 import { Button } from "@/components/ui/button";
-import { Wordmark } from "@/components/wordmark";
 import { api, ApiError, readError } from "@/lib/api";
 import { readEvents } from "@/lib/sse";
-import type { Conversation, Doc, Message, Source, View } from "@/lib/types";
+import type { Conversation, Doc, Message, Source, SourceRef, View } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Pane = "library" | "chat" | "source";
@@ -210,6 +209,19 @@ export function Workspace({ initialConversation }: { initialConversation: string
     setView({ documentId: doc.id, title: doc.title, mime: doc.mime, page: 1, key: ++clicks.current });
   }
 
+  function openSource(source: SourceRef) {
+    setActive(null);
+    setPane("source");
+    setView({
+      documentId: source.document_id,
+      title: source.document_title,
+      mime: docs?.find((d) => d.id === source.document_id)?.mime ?? null,
+      page: source.page,
+      quote: source.quoted_text,
+      key: ++clicks.current,
+    });
+  }
+
   async function remove(path: string, after: () => void) {
     try {
       await api(path, { method: "DELETE" });
@@ -222,7 +234,8 @@ export function Workspace({ initialConversation }: { initialConversation: string
   const show = (name: Pane) => cn("min-h-0 min-w-0 bg-sheet lg:flex lg:flex-col", pane === name ? "flex flex-col" : "hidden");
 
   return (
-    <div className="flex h-dvh flex-col lg:p-2">
+    <div className="flex h-dvh flex-col lg:px-2 lg:pb-2">
+      <TopBar />
       {health && !health.ollama.ok && (
         <p role="status" className="border-b border-bad bg-sheet px-4 py-2 text-sm lg:mb-2 lg:rounded-md lg:border">
           <strong className="text-bad">Answers are unavailable.</strong>{" "}
@@ -244,20 +257,6 @@ export function Workspace({ initialConversation }: { initialConversation: string
       )}
       <div className="grid min-h-0 flex-1 gap-2 lg:grid-cols-[17rem_minmax(0,1fr)_minmax(22rem,40%)]">
         <aside className={cn(show("library"), "lg:rounded-md")}>
-          <div className="flex items-center justify-between py-2 pr-2 pl-4">
-            <Wordmark />
-            <div className="flex">
-              <ThemeToggle />
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Sign out"
-                onClick={() => api("/auth/logout", { method: "POST" }).then(() => router.replace("/login"), fail)}
-              >
-                <LogOut />
-              </Button>
-            </div>
-          </div>
           <Library
             docs={docs}
             uploads={uploads}
@@ -324,7 +323,7 @@ export function Workspace({ initialConversation }: { initialConversation: string
           />
         </main>
         <aside aria-label="Source" className={cn(show("source"), "lg:rounded-md")}>
-          <SourceViewer view={view} />
+          <SourceViewer view={view} onOpenSource={openSource} />
         </aside>
       </div>
       <nav aria-label="Panes" className="grid grid-cols-3 border-t border-line bg-sheet lg:hidden">

@@ -1,6 +1,7 @@
 """Deterministic providers for CI and tests. They need no model, GPU or network."""
 
 import hashlib
+import json
 import math
 import re
 from collections.abc import AsyncIterator
@@ -47,7 +48,25 @@ class FakeChat:
         schema: dict[str, Any] | None = None,
         max_tokens: int | None = None,
     ) -> str:
-        return self._answer(messages)
+        return json.dumps(_example(schema, schema)) if schema else self._answer(messages)
 
     def _answer(self, messages: list[ChatMessage]) -> str:
         return "The sources describe this directly [1]. An invented source is removed [99]."
+
+
+def _example(node: dict[str, Any], root: dict[str, Any]) -> Any:
+    """The smallest value that fits a JSON schema. Numbers are 1, so sources point at [1]."""
+    if "$ref" in node:
+        node = root["$defs"][node["$ref"].rsplit("/", 1)[-1]]
+    if "enum" in node:
+        return node["enum"][0]
+    match node.get("type"):
+        case "object":
+            return {name: _example(sub, root) for name, sub in node["properties"].items()}
+        case "array":
+            return [_example(node["items"], root) for _ in range(max(node.get("minItems", 0), 1))]
+        case "integer" | "number":
+            return 1
+        case "boolean":
+            return True
+    return f"Example {node.get('title', 'text').lower()}"

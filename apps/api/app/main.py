@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import auth, conversations, documents, health
+from app.api import auth, conversations, documents, health, study
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 from app.providers import get_chat
@@ -38,5 +38,5 @@ async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="NEXUS API", docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=_lifespan
 )
-for module in (health, auth, documents, conversations):
+for module in (health, auth, documents, conversations, study):
     app.include_router(module.router, prefix="/api")
