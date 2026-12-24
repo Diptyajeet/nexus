@@ -3,6 +3,9 @@
 Ask your documents questions, and open the exact page behind every answer. NEXUS runs on your own
 computer: the documents, the database and the language model never leave it, and no paid API is needed.
 
+**[Try the recorded demo](https://diptyajeet.github.io/nexus/)**: replay real answers and open their sources. The app itself
+runs on your computer, so the demo cannot take your own questions.
+
 ![A question, its cited answer, and the highlighted source page](docs/images/ask.png)
 
 ## What it does

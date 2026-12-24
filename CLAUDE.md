@@ -29,6 +29,7 @@ pnpm e2e                              # needs the stack running with PROVIDER=fa
 - `apps/api/app/{core,models,ingestion,retrieval,generation,study,graph,research,providers,workers}`: the logic
 - `apps/api/migrations`, `apps/api/tests`
 - `apps/web`: Next.js. The browser calls `/api/*`, and `app/api/[...path]/route.ts` passes it to FastAPI
+- `site`: the public demo page. It replays recorded answers, and `.github/workflows/pages.yml` publishes it
 - `evals`: corpus, questions, runner, results
 
 ## Rules

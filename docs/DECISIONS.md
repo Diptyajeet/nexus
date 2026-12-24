@@ -41,3 +41,4 @@ Detected 2026-12-24: Windows 11 Enterprise (build 26200), Ryzen 5 7600X (6 cores
 | The demo command makes its own account with a random password | No fixed password ships with the project |
 | Models load when the API starts | The first question after a cold start took 29 s |
 | Private access goes through Tailscale Serve, not a public deployment | Documents and models stay on the owner's computer, at no cost. Chosen by the project owner on 2026-12-25 |
+| The public demo is a static recording on GitHub Pages | Always online and free, and no stranger uses the owner's computer. Answers, sources and timing were recorded from the real app, and the page says it is a recording |
