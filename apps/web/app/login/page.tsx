@@ -13,8 +13,8 @@ export default function LoginPage() {
           <Wordmark className="text-xl" />
           <ThemeToggle />
         </div>
-        <p className="font-read max-w-[17ch] text-4xl leading-[1.12] md:text-6xl">
-          Every answer <mark className="bg-mark text-ink">opens the page</mark> it came from.
+        <p className="font-read max-w-[17ch] text-4xl leading-[1.18] md:text-6xl">
+          Every answer <mark className="bg-transparent bg-[linear-gradient(transparent_22%,var(--mark)_22%_90%,transparent_90%)] text-ink">opens the page</mark> it came from.
         </p>
         <p className="max-w-[46ch] text-soft">
           Your documents and the model that reads them stay on this computer.
