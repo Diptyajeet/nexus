@@ -76,7 +76,7 @@ async def search(
 ) -> SearchResult:
     settings = get_settings()
     if mode is None:
-        mode = "hybrid_rerank" if settings.rerank and settings.provider != "fake" else "hybrid"
+        mode = settings.search_mode
     embedder = get_embedder()
     [embedding] = await embedder.embed([query])
 

@@ -43,6 +43,14 @@ class OllamaChat:
             },
         }
 
+    def _use_fallback(self, error: httpx.HTTPError) -> bool:
+        """Switch to the smaller model when the main one is not installed. True if it switched."""
+        missing = isinstance(error, httpx.HTTPStatusError) and error.response.status_code == 404
+        if not missing or self.model != self.settings.chat_model:
+            return False
+        self.model = self.settings.fallback_chat_model
+        return self.model != self.settings.chat_model
+
     async def stream(
         self, messages: list[ChatMessage], *, max_tokens: int | None = None
     ) -> AsyncIterator[str]:
@@ -62,7 +70,13 @@ class OllamaChat:
                     if text := data.get("message", {}).get("content"):
                         yield text
         except httpx.HTTPError as error:
-            raise _explain(error, self.model) from error
+            wanted = self.model
+            if not self._use_fallback(error):
+                raise _explain(error, wanted) from error
+        else:
+            return
+        async for text in self.stream(messages, max_tokens=max_tokens):
+            yield text
 
     async def complete(
         self,
@@ -79,7 +93,10 @@ class OllamaChat:
                 res = await client.post(f"{self.settings.ollama_base_url}/api/chat", json=body)
                 res.raise_for_status()
         except httpx.HTTPError as error:
-            raise _explain(error, self.model) from error
+            wanted = self.model
+            if self._use_fallback(error):
+                return await self.complete(messages, schema=schema, max_tokens=max_tokens)
+            raise _explain(error, wanted) from error
         return str(res.json()["message"]["content"])
 
 

@@ -25,7 +25,8 @@ class Settings(BaseSettings):
     max_output_tokens: int = 1200
     max_concurrent_generations: int = 1
 
-    rerank: bool = True
+    # Chosen from evals/results/results.md: reranking was slower and did not improve answers.
+    search_mode: Literal["vector", "hybrid", "hybrid_rerank"] = "hybrid"
     rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
     model_cache_dir: Path = Path("/data/models")
     candidates: int = 30
@@ -35,6 +36,9 @@ class Settings(BaseSettings):
     # Best cosine similarity below which a question counts as "not in the documents".
     # From evals/results: 0.40 blocks no answerable question, and the lowest scored 0.44.
     min_similarity: float = 0.40
+
+    research_time_limit_s: int = 180
+    research_max_rounds: int = 2
 
     session_days: int = 14
     cookie_secure: bool = False

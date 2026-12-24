@@ -30,8 +30,9 @@ async def _ollama() -> dict[str, Any]:
     async with httpx.AsyncClient(base_url=settings.ollama_base_url, timeout=3) as client:
         tags, running = await asyncio.gather(client.get("/api/tags"), client.get("/api/ps"))
     installed = {m["name"].removesuffix(":latest") for m in tags.json()["models"]}
-    wanted = [settings.chat_model, settings.embedding_model]
-    missing = [m for m in wanted if m not in installed]
+    missing = [m for m in (settings.chat_model, settings.embedding_model) if m not in installed]
+    if settings.chat_model in missing and settings.fallback_chat_model in installed:
+        missing.remove(settings.chat_model)
     loaded = [
         {
             "name": m["name"],

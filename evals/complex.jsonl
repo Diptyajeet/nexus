@@ -1,0 +1,10 @@
+{"id": "c01", "question": "Compare the crane limits at all four harbours: safe working load and the wind speed at which lifting stops.", "expect": ["40", "25", "65", "30", "16", "14", "18", "15"]}
+{"id": "c02", "question": "Which harbour is cheapest for a 20 metre vessel per night, and what does each of the four charge per metre?", "expect": ["Eastmere", "2.80", "2.15", "4.60", "2.40"]}
+{"id": "c03", "question": "List the VHF working channel and the backup channel of every harbour.", "expect": ["12", "74", "14", "71", "9", "72", "11", "77"]}
+{"id": "c04", "question": "Which rules in the Eastmere manual were not followed before the Pelican Star accident, and what changed afterwards?", "expect": ["tide", "short", "48 hours", "two people", "sleeves"]}
+{"id": "c05", "question": "Who inspects the crane at each harbour, and in which month?", "expect": ["Norsk", "Harrow", "March", "May", "September", "June"]}
+{"id": "c06", "question": "How has the light source of the Skarholm lighthouse changed over time, with dates?", "expect": ["rapeseed", "paraffin", "1894", "1958"]}
+{"id": "c07", "question": "A storm with 3.2 metre waves is forecast. Which harbours close, and how many hours before must each of them start to prepare?", "expect": ["Eastmere", "Calder Bay", "36", "42"]}
+{"id": "c08", "question": "What do staff get if they work during a storm closure, how long may they work, and when does Northpoint close?", "expect": ["double", "one extra day", "14 hours", "4.2"]}
+{"id": "c09", "question": "How do the tide gauges measure the sea, how often is data sent, and why are long records kept?", "expect": ["radar", "six minutes", "nineteen"]}
+{"id": "c10", "question": "Which harbours share a fuel supplier or a crane maker?", "expect": ["Marlow", "Skarholm", "Northpoint", "Liebmann", "Corvane", "Eastmere", "Calder Bay"]}
