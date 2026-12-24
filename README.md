@@ -36,7 +36,7 @@ and about 25 GB of free disk space. A GPU with 12 GB or more is best for the def
 2. Get the code and start everything:
 
    ```sh
-   git clone <this repository> nexus
+   git clone https://github.com/Diptyajeet/nexus.git
    cd nexus
    cp .env.example .env
    docker compose up -d --build --wait
