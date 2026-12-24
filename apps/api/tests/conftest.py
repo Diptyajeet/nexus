@@ -13,12 +13,12 @@ import asyncpg
 import pytest
 
 _worker = os.environ.get("PYTEST_XDIST_WORKER", "gw0")
-_admin = os.environ.get("TEST_DATABASE_URL", "postgresql://nexus:nexus@localhost:5432/nexus")
+_admin = os.environ.get("TEST_DATABASE_URL", "postgresql://nexus:nexus@127.0.0.1:5432/nexus")
 _name = f"nexus_test_{_worker}"
 _server = _admin.rsplit("/", 1)[0]
 os.environ["DATABASE_URL"] = f"{_server}/{_name}".replace("postgresql://", "postgresql+asyncpg://")
 os.environ["REDIS_URL"] = (
-    os.environ.get("TEST_REDIS_URL", "redis://localhost:6379") + f"/{int(_worker[2:]) % 14 + 1}"
+    os.environ.get("TEST_REDIS_URL", "redis://127.0.0.1:6379") + f"/{int(_worker[2:]) % 14 + 1}"
 )
 os.environ["STORAGE_DIR"] = tempfile.mkdtemp(prefix="nexus-test-")
 os.environ["PROVIDER"] = "fake"

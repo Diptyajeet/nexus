@@ -10,8 +10,8 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    database_url: str = "postgresql+asyncpg://nexus:nexus@localhost:5432/nexus"
-    redis_url: str = "redis://localhost:6379/0"
+    database_url: str = "postgresql+asyncpg://nexus:nexus@127.0.0.1:5432/nexus"
+    redis_url: str = "redis://127.0.0.1:6379/0"
     storage_dir: Path = Path("/data/uploads")
 
     # "fake" gives deterministic answers with no model, for CI and tests.
@@ -24,6 +24,17 @@ class Settings(BaseSettings):
     context_length: int = 8192
     max_output_tokens: int = 1200
     max_concurrent_generations: int = 1
+
+    rerank: bool = True
+    rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+    model_cache_dir: Path = Path("/data/models")
+    candidates: int = 30
+    fused: int = 20
+    keep: int = 8
+    source_token_budget: int = 4500
+    # Best cosine similarity below which a question counts as "not in the documents".
+    # Provisional until Phase 2 measures it.
+    min_similarity: float = 0.45
 
     session_days: int = 14
     cookie_secure: bool = False
