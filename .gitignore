@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+# dependencies and builds
+node_modules/
+.next/
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+playwright-report/
+test-results/
+# data that must never be committed
+uploads/
+storage/
+models/*.onnx
+*.gguf
+*.log
+.DS_Store
+desktop.ini

@@ -1,0 +1,82 @@
+name: nexus
+
+x-api: &api
+  build: ./apps/api
+  image: nexus-api
+  environment: &api-env
+    DATABASE_URL: postgresql+asyncpg://nexus:${POSTGRES_PASSWORD:-nexus}@db:5432/nexus
+    REDIS_URL: redis://redis:6379/0
+    PROVIDER: ${PROVIDER:-ollama}
+    OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    CHAT_MODEL: ${CHAT_MODEL:-qwen3:14b}
+    FALLBACK_CHAT_MODEL: ${FALLBACK_CHAT_MODEL:-qwen3:8b}
+    EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
+    CONTEXT_LENGTH: ${CONTEXT_LENGTH:-8192}
+    MAX_CONCURRENT_GENERATIONS: ${MAX_CONCURRENT_GENERATIONS:-1}
+    MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  volumes:
+    - uploads:/data/uploads
+    - models:/data/models
+  restart: unless-stopped
+
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nexus}
+      POSTGRES_DB: nexus
+    volumes: ["pgdata:/var/lib/postgresql"]
+    ports: ["127.0.0.1:${DB_PORT:-5432}:5432"]
+    healthcheck:
+      # Over TCP: the first-run setup server listens on the socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "nexus"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    volumes: ["redisdata:/data"]
+    ports: ["127.0.0.1:${REDIS_PORT:-6379}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  api:
+    <<: *api
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/live')"]
+      interval: 3s
+      retries: 40
+
+  worker:
+    <<: *api
+    command: arq app.workers.main.WorkerSettings
+    depends_on:
+      api: { condition: service_healthy }
+
+  web:
+    build: ./apps/web
+    image: nexus-web
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:
+  models:

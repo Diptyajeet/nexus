@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * The accent is a highlighter pink, and it means one thing: "this came from your source".
+ * Citations, highlighted passages and the active document use it. Everything else stays neutral.
+ */
+:root {
+  color-scheme: light;
+  --desk: #e6eaeb;
+  --sheet: #f8fafa;
+  --raised: #ffffff;
+  --ink: #15201f;
+  --soft: #4d5b5b;
+  --line: #cbd3d4;
+  --control: #7b898a;
+  --accent: #c01058;
+  --on-accent: #ffffff;
+  --mark: #ffc2da;
+  --good: #1c6b45;
+  --bad: #9c2a10;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --desk: #0d1314;
+  --sheet: #141c1d;
+  --raised: #1c2627;
+  --ink: #e6eded;
+  --soft: #9dadad;
+  --line: #2c393a;
+  --control: #6b7c7d;
+  --accent: #ff7eae;
+  --on-accent: #2b0214;
+  --mark: #7d1c46;
+  --good: #74cfa1;
+  --bad: #ff9c80;
+}
+
+@theme inline {
+  --color-desk: var(--desk);
+  --color-sheet: var(--sheet);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-mark: var(--mark);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-ui), system-ui, sans-serif;
+  --font-read: var(--font-reading), Georgia, serif;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    background: var(--desk);
+    color: var(--ink);
+    font-family: var(--font-ui), system-ui, sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--mark);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
