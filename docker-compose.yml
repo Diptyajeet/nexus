@@ -82,6 +82,19 @@ services:
     depends_on:
       api: { condition: service_healthy }
 
+  # Runs only when asked: docker compose --profile demo run --rm demo
+  demo:
+    <<: *api
+    profiles: [demo]
+    restart: "no"
+    command: python -m app.demo
+    volumes:
+      - uploads:/data/uploads
+      - models:/data/models
+      - ./evals:/evals:ro
+    depends_on:
+      api: { condition: service_healthy }
+
   web:
     build: ./apps/web
     image: nexus-web
